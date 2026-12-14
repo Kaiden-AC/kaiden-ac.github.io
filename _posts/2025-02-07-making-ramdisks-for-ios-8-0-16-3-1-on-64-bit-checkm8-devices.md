@@ -39,7 +39,7 @@ description: A guide for manually creating ramdisks for iOS 8.0 – 16.3.1 on 64
 - [kairos](https://github.com/dayt0n/kairos) by dayt0n
 - [KPlooshFinder](https://github.com/palera1n/KPlooshFinder) by plooshi and palera1n  
 - [kerneldiff](https://github.com/mcg29/kerneldiff) by mcg29  
-- [ssh.tar.zst](/assets/checkm8-x64-ramdisk/ssh.tar.xz) by verygenericname  
+- [sshtars](https://github.com/Kaiden-AC/sshtars) by verygenericname  
   *(Modified by me to add a few HFS+ tools.)*
 
 ---
@@ -167,12 +167,11 @@ For iOS 9 and below, **skip the patching step** and instead use:
      ```
    - **Attach the ramdisk:**  
      ```bash
-     hdiutil attach ramdisk.dmg -mountpoint /tmp/rd
-     sudo diskutil enableOwnership /tmp/rd
+     hdiutil attach -owners on -nobrowse ramdisk.dmg -mountpoint /tmp/rd
      ```
-   - **Extract the tarball:**  
+   - **Extract the tarball from [sshtars](https://github.com/Kaiden-AC/sshtars):**  
      ```bash
-     sudo tar -xJvf ssh.tar.xz -C /tmp/rd
+     sudo tar -xzpvf sshtars/ssh.tar.gz -C /tmp/rd
      ```
 
 2. **Additional step for targets 11.4.2 or below**  
@@ -186,8 +185,7 @@ For iOS 9 and below, **skip the patching step** and instead use:
      ```
    - **Mount the 12.0 restore ramdisk and copy libraries:**  
      ```bash
-     hdiutil attach ramdisk12.dmg -mountpoint /tmp/rd12
-     sudo diskutil enableOwnership /tmp/rd12
+     hdiutil attach -owners on -nobrowse ramdisk12.dmg -mountpoint /tmp/rd12
      sudo cp -a /tmp/rd12/usr/lib/libiconv.2.dylib /tmp/rd12/usr/lib/libcharset.1.dylib /tmp/rd/usr/lib
      ```
    - **Detach any mounted ramdisks:**  
@@ -202,19 +200,11 @@ For iOS 9 and below, **skip the patching step** and instead use:
    ```
 
 3. **Optimize the ramdisk image size:**  
-   Before packing the ramdisk into img4, use `hdiutil resize -limits` to determine the minimal size needed and then resize the image accordingly. For example:
+   Before packing the ramdisk into img4, use `hdiutil resize -sectors min` to resize the image to the minimal size needed:
    
    ```bash
-   hdiutil resize -limits ramdisk.dmg
+   hdiutil resize -sectors min ramdisk.dmg
    ```
-   
-   Review the output to find the minimum size required, and then run:
-   
-   ```bash
-   hdiutil resize -size <MINIMUM_SIZE>b ramdisk.dmg
-   ```
-   
-   Replace `<MINIMUM_SIZE>` with the smallest size value provided in the limits output.
 
 4. **Pack the ramdisk into img4:**  
    ```bash
