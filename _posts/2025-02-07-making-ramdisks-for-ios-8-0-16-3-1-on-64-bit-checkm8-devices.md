@@ -22,24 +22,24 @@ description: A guide for manually creating ramdisks for iOS 8.0 – 16.3.1 on 64
 
 ## Prerequisites
 
-- **A macOS device**  
-  *(You can do this on Linux using hfsplus from [xpwn](https://github.com/Kaiden-AC/xpwn), but this guide focuses on macOS.)*
-- **An iPSW for your target ramdisk version**  
-  *(Get these from [The Apple Wiki](https://theapplewiki.com/wiki/Firmware). For targets 11.4.2 or below, you will also need an iOS 12.0 iPSW for your device.)*
+- **A Linux or macOS device**  
+- **An IPSW for your target ramdisk version**  
+  *(Get these from [The Apple Wiki](https://theapplewiki.com/wiki/Firmware). For targets 11.4.2 or below, you will also need an iOS 12.0 IPSW for your device.)*
 - **Firmware keys and file names for your target ramdisk version**  
-  *(Obtain these from [The Apple Wiki](https://theapplewiki.com/wiki/Firmware_Keys). If file names aren’t provided, check the BuildManifest.plist in the iPSW or refer to [The iPhone Wiki](https://www.theiphonewiki.com/wiki/Firmware_Keys).)*
+  *(Obtain these from [The Apple Wiki](https://theapplewiki.com/wiki/Firmware_Keys). If file names aren’t provided, check the BuildManifest.plist in the IPSW.)*
 - **A tool to put your device in pwned-DFU mode**  
   *(Recommended: [gaster](https://github.com/0x7ff/gaster) or [ipwnder_lite](https://github.com/dora2ios/ipwnder_lite).)*
 - **Python 3.6 or above**
-- [zstd](https://formulae.brew.sh/formula/zstd) by Meta  
+- [zstd](https://github.com/meta/zstd) by Meta  
 - [img4lib](https://github.com/xerub/img4lib) by xerub  
 - [img4tool](https://github.com/tihmstar/img4tool) by tihmstar  
-- [tsschecker](https://github.com/tihmstar/tsschecker) by tihmstar  
-- [libirecovery](https://formulae.brew.sh/formula/libirecovery) by libimobiledevice  
+- [tsschecker](https://github.com/tihmstar/tsschecker) by tihmstar
+- [libdmg-hfsplus](https://github.com/Kaiden-AC/libdmg-hfsplus) forked from justtestingafewthings
+- [libirecovery](https://github.com/libimobiledevice/libirecovery) by libimobiledevice  
 - [kairos](https://github.com/dayt0n/kairos) by dayt0n
 - [KPlooshFinder](https://github.com/palera1n/KPlooshFinder) by plooshi and palera1n  
 - [kerneldiff](https://github.com/mcg29/kerneldiff) by mcg29  
-- [sshtars](https://github.com/Kaiden-AC/sshtars) by verygenericname  
+- [sshtars](https://github.com/Kaiden-AC/sshtars) forked from verygenericname  
   *(Modified by me to add a few HFS+ tools.)*
 
 ---
@@ -163,15 +163,11 @@ For iOS 9 and below, **skip the patching step** and instead use:
 
    - **Resize the disk image:**  
      ```bash
-     hdiutil resize -size 210MB ramdisk.dmg
-     ```
-   - **Attach the ramdisk:**  
-     ```bash
-     hdiutil attach -owners on -nobrowse ramdisk.dmg -mountpoint /tmp/rd
+     hfsplus ramdisk.dmg grow 210m
      ```
    - **Extract the tarball from [sshtars](https://github.com/Kaiden-AC/sshtars):**  
      ```bash
-     sudo tar -xzpvf sshtars/ssh.tar.gz -C /tmp/rd
+     hfsplus ramdisk.dmg untar sshtars/ssh.tar.gz
      ```
 
 2. **Additional step for targets 11.4.2 or below**  
@@ -183,27 +179,22 @@ For iOS 9 and below, **skip the patching step** and instead use:
      ```bash
      img4 -i <12_restore_ramdisk> -o ramdisk12.dmg
      ```
-   - **Mount the 12.0 restore ramdisk and copy libraries:**  
+   - **Extract libraries:**  
      ```bash
-     hdiutil attach -owners on -nobrowse ramdisk12.dmg -mountpoint /tmp/rd12
-     sudo cp -a /tmp/rd12/usr/lib/libiconv.2.dylib /tmp/rd12/usr/lib/libcharset.1.dylib /tmp/rd/usr/lib
+     hfsplus ramdisk12.dmg extract usr/lib/libiconv.2.dylib
+     hfsplus ramdisk12.dmg extract usr/lib/libcharset.1.dylib
      ```
-   - **Detach any mounted ramdisks:**  
-     ```bash
-     hdiutil detach /tmp/rd12
-     hdiutil detach /tmp/rd
+   - **Add libraries to main ramdisk:**
      ```
-
-   *If you did not perform the additional step, be sure to detach the primary ramdisk after extraction:*  
-   ```bash
-   hdiutil detach /tmp/rd
-   ```
+     hfsplus ramdisk.dmg add libiconv.2.dylib usr/lib/libiconv.2.dylib
+     hfsplus ramdisk.dmg add libcharset.1.dylib usr/lib/libcharset.1.dylib
+     ```
 
 3. **Optimize the ramdisk image size:**  
-   Before packing the ramdisk into img4, use `hdiutil resize -sectors min` to resize the image to the minimal size needed:
+   Before packing the ramdisk into img4, resize the image to the minimal size needed:
    
    ```bash
-   hdiutil resize -sectors min ramdisk.dmg
+   hfsplus ramdisk.dmg shrink
    ```
 
 4. **Pack the ramdisk into img4:**  
