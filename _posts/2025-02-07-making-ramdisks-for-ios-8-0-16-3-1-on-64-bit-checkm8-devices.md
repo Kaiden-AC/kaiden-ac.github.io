@@ -33,11 +33,11 @@ description: A guide for manually creating ramdisks for iOS 8.0 – 16.3.1 on 64
 - [zstd](https://github.com/meta/zstd) by Meta  
 - [img4lib](https://github.com/xerub/img4lib) by xerub  
 - [img4tool](https://github.com/tihmstar/img4tool) by tihmstar  
-- [tsschecker](https://github.com/tihmstar/tsschecker) by tihmstar
-- [libdmg-hfsplus](https://github.com/Kaiden-AC/libdmg-hfsplus) forked from justtestingafewthings
+- [tsschecker](https://github.com/tihmstar/tsschecker) by tihmstar  
+- [libdmg-hfsplus](https://github.com/Kaiden-AC/libdmg-hfsplus) forked from justtestingafewthings  
 - [libirecovery](https://github.com/libimobiledevice/libirecovery) by libimobiledevice  
-- [kairos](https://github.com/dayt0n/kairos) by dayt0n
-- [KPlooshFinder](https://github.com/palera1n/KPlooshFinder) by plooshi and palera1n  
+- [kairos](https://github.com/dayt0n/kairos) by dayt0n  
+- [KPlooshFinder](https://github.com/LukeZGD/KPlooshFinder) by plooshi, modifications by verygenericname, LukeZGD  
 - [kerneldiff](https://github.com/mcg29/kerneldiff) by mcg29  
 - [sshtars](https://github.com/Kaiden-AC/sshtars) forked from verygenericname  
   *(Modified by me to add a few HFS+ tools.)*
